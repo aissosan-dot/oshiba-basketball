@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>大芝バスケ 配車アプリ</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  background: #F0F2F5;
+  color: #1A1A2E;
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+:root {
+  --or:  #E8610A; --or-bg: #FFF3EC; --or-bd: #FBCBA8;
+  --bl:  #1557C0; --bl-bg: #EBF2FF; --bl-bd: #B3CFFF;
+  --gr:  #027A48; --gr-bg: #ECFDF3; --gr-bd: #A6F4C5;
+  --rd:  #B42318; --rd-bg: #FEF3F2; --rd-bd: #FEB5A7;
+  --pu:  #5B21B6; --pu-bg: #F5F3FF; --pu-bd: #C4B5FD;
+  --am:  #92400E; --am-bg: #FFFBEB; --am-bd: #FDE68A;
+  --g0: #F9FAFB; --g1: #F3F4F6; --g2: #E5E7EB; --g3: #D1D5DB;
+  --g4: #9CA3AF; --g5: #6B7280; --g6: #4B5563; --g7: #374151;
+  --g8: #1F2937; --g9: #111827;
+  --r: 14px; --rs: 10px;
+  --sh: 0 1px 4px rgba(0,0,0,.10), 0 0 0 0.5px rgba(0,0,0,.06);
+}
+
+/* HEADER */
+.hdr { background: var(--or); color:#fff; padding:14px 16px 12px; position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.hdr-title { font-size:17px; font-weight:700; letter-spacing:-.3px; line-height:1.3; }
+.hdr-sub { font-size:11px; opacity:.85; margin-top:2px; }
+.admin-pill { background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.45); color:#fff; font-size:12px; font-weight:700; padding:5px 11px; border-radius:20px; white-space:nowrap; display:none; }
+
+/* TAB BAR */
+.tbw { background:#fff; border-bottom:1px solid var(--g2); position:sticky; top:62px; z-index:99; }
+.tb { display:flex; padding:8px 10px; gap:6px; }
+.tbb { flex:1; padding:9px 4px; font-size:12px; font-weight:600; border:none; border-radius:8px; background:transparent; color:var(--g5); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; line-height:1.2; }
+.tbb .ti { font-size:18px; }
+.tbb.on { background:var(--or); color:#fff; }
+
+/* PAGE */
+.pg { display:none; padding:12px; }
+.pg.on { display:block; }
+
+/* CARD */
+.card { background:#fff; border-radius:var(--r); box-shadow:var(--sh); margin-bottom:12px; overflow:hidden; }
+.ch { padding:14px 16px 0; font-size:14px; font-weight:700; color:var(--g7); display:flex; align-items:center; gap:8px; }
+.cb { padding:12px 16px 16px; }
+.ci { width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:14px; }
+
+/* FORM */
+.field { margin-bottom:16px; }
+.field:last-child { margin-bottom:0; }
+.fl { font-size:13px; font-weight:600; color:var(--g6); margin-bottom:7px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.hbadge { font-size:11px; font-weight:700; padding:2px 7px; border-radius:20px; background:var(--or-bg); color:var(--or); border:1px solid var(--or-bd); }
+input[type=text], input[type=number], input[type=password], textarea, select {
+  width:100%; border:1.5px solid var(--g2); border-radius:var(--rs);
+  padding:12px 14px; font-size:16px; font-family:inherit;
+  background:#fff; color:var(--g9); -webkit-appearance:none; appearance:none; outline:none; transition:border-color .2s;
+}
+input:focus, textarea:focus, select:focus { border-color:var(--or); }
+textarea { resize:vertical; line-height:1.6; min-height:64px; }
+
+/* TOGGLE */
+.trow { display:flex; gap:10px; }
+.tbtn { flex:1; min-height:60px; padding:12px 8px; border:2px solid var(--g2); border-radius:var(--rs); background:#fff; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; transition:all .18s; }
+.tbtn .ti { font-size:22px; }
+.tbtn .tl { font-size:14px; font-weight:700; color:var(--g5); }
+.tbtn .ts { font-size:11px; color:var(--g4); }
+.tbtn.sy { background:var(--or-bg); border-color:var(--or); }
+.tbtn.sy .tl { color:var(--or); }
+.tbtn.sn { background:var(--bl-bg); border-color:var(--bl); }
+.tbtn.sn .tl { color:var(--bl); }
+
+/* STEPPER */
+.spr { display:flex; align-items:center; gap:10px; }
+.spb { width:44px; height:44px; border:1.5px solid var(--g3); border-radius:10px; background:#fff; font-size:22px; color:var(--g7); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.spb:active { background:var(--g1); }
+.spv { font-size:22px; font-weight:700; color:var(--g9); min-width:36px; text-align:center; }
+.spu { font-size:14px; color:var(--g5); }
+
+/* ESCORT GRID */
+.egrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.ebtn { padding:11px 6px; border:2px solid var(--g2); border-radius:var(--rs); background:#fff; font-size:15px; font-weight:600; color:var(--g6); cursor:pointer; text-align:center; transition:all .15s; min-height:46px; }
+.ebtn.on { background:var(--am-bg); border-color:var(--am); color:var(--am); }
+
+/* BUTTONS */
+.btn { display:flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:var(--rs); font-family:inherit; font-weight:700; cursor:pointer; transition:opacity .15s,transform .1s; text-align:center; line-height:1.2; }
+.btn:active { transform:scale(.97); opacity:.85; }
+.bpri { background:var(--or); color:#fff; padding:15px 20px; font-size:16px; width:100%; }
+.bsec { background:var(--g1); color:var(--g7); padding:11px 16px; font-size:14px; border:1px solid var(--g2); }
+.bdng { background:var(--rd-bg); color:var(--rd); padding:8px 12px; font-size:13px; border:1px solid var(--rd-bd); }
+.bsuc { background:var(--gr-bg); color:var(--gr); padding:15px 20px; font-size:16px; width:100%; border:1px solid var(--gr-bd); }
+.bsm { padding:7px 12px; font-size:12px; }
+.bres { background:#fff; color:var(--rd); padding:13px 20px; font-size:15px; width:100%; border:1.5px solid var(--rd-bd); }
+
+/* BADGES */
+.badge { display:inline-flex; align-items:center; font-size:11px; font-weight:700; padding:3px 8px; border-radius:20px; white-space:nowrap; }
+.bpl { background:var(--gr-bg); color:var(--gr); }
+.bes { background:var(--am-bg); color:var(--am); }
+.bdr { background:var(--bl-bg); color:var(--bl); }
+.bot { background:var(--pu-bg); color:var(--pu); }
+.bnt { background:var(--g1); color:var(--g5); font-size:11px; }
+
+/* MEMBER ITEM */
+.mitem { background:var(--g0); border:1px solid var(--g1); border-radius:var(--rs); padding:10px 12px; margin-bottom:7px; }
+.mrow { display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; }
+.mname { font-size:15px; font-weight:700; min-width:60px; flex:1; padding-top:1px; }
+.mbadges { display:flex; flex-wrap:wrap; gap:4px; flex:2; }
+.mnote { font-size:12px; color:var(--bl); background:var(--bl-bg); border-radius:6px; padding:4px 8px; margin-top:6px; display:flex; align-items:center; gap:4px; }
+
+/* SUMMARY */
+.sbar { background:var(--g0); border:1px solid var(--g1); border-radius:var(--rs); padding:10px 12px; font-size:13px; color:var(--g6); line-height:1.7; margin-top:8px; }
+
+/* GROUP CARD */
+.gcard { background:#fff; border-radius:var(--r); box-shadow:var(--sh); margin-bottom:10px; border-left:4px solid var(--bl); overflow:hidden; }
+.gcard.out { border-left-color:var(--pu); }
+.ghead { padding:12px 14px 8px; display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.gname { font-size:15px; font-weight:700; flex:1; }
+.spill { font-size:12px; font-weight:700; padding:3px 9px; border-radius:20px; background:var(--bl-bg); color:var(--bl); }
+.spill.full { background:var(--rd-bg); color:var(--rd); }
+.grow { display:flex; align-items:flex-start; gap:8px; padding:8px 14px; border-top:1px solid var(--g1); flex-wrap:wrap; }
+.grmain { flex:1; min-width:60px; }
+.grname { font-size:14px; font-weight:600; }
+.grnote { font-size:12px; color:var(--bl); margin-top:3px; }
+.grbtns { display:flex; gap:4px; align-items:center; flex-shrink:0; }
+
+/* ALERTS */
+.alert { border-radius:var(--rs); padding:12px 14px; font-size:14px; line-height:1.5; margin-bottom:10px; }
+.aerr { background:var(--rd-bg); color:var(--rd); border:1px solid var(--rd-bd); }
+.ainf { background:var(--bl-bg); color:var(--bl); border:1px solid var(--bl-bd); }
+.asuc { background:var(--gr-bg); color:var(--gr); border:1px solid var(--gr-bd); }
+
+/* LINE BOX */
+.lbox { background:var(--g0); border:1.5px solid var(--g2); border-radius:var(--rs); padding:12px; font-size:13px; line-height:1.9; white-space:pre-wrap; word-break:break-all; max-height:280px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+
+/* LABEL */
+.slbl { font-size:13px; font-weight:700; color:var(--pu); margin:4px 0 8px; padding:0 2px; display:flex; align-items:center; gap:6px; }
+
+/* MODAL */
+.ovl { position:fixed; inset:0; background:rgba(0,0,0,.52); z-index:200; display:flex; align-items:flex-end; justify-content:center; }
+.mdl { background:#fff; border-radius:20px 20px 0 0; width:100%; max-width:540px; padding:0 0 40px; max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch; position:relative; }
+.mdrag { width:36px; height:4px; background:var(--g3); border-radius:2px; margin:12px auto 0; }
+.mhead { padding:16px 20px 8px; font-size:17px; font-weight:700; text-align:center; }
+.mbody { padding:8px 20px 0; }
+.mclose { position:absolute; top:14px; right:18px; background:var(--g1); border:none; border-radius:50%; width:32px; height:32px; font-size:18px; color:var(--g5); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+
+/* HISTORY */
+.hitem { background:#fff; border-radius:var(--rs); box-shadow:var(--sh); padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:10px; cursor:pointer; }
+.hitem:active { background:var(--g0); }
+.hinfo { flex:1; min-width:0; }
+.hname { font-size:15px; font-weight:700; }
+.hmeta { font-size:12px; color:var(--g4); margin-top:2px; }
+
+/* STICKY BAR */
+.stbar { position:fixed; bottom:0; left:0; right:0; background:linear-gradient(transparent,#F0F2F5 28%); padding:16px 12px 24px; z-index:90; }
+
+/* MISC */
+.divider { height:1px; background:var(--g1); margin:12px 0; }
+.row { display:flex; gap:8px; align-items:center; }
+.hidden { display:none !important; }
+.empty { text-align:center; padding:40px 20px; color:var(--g4); }
+.empty-icon { font-size:44px; margin-bottom:10px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div>
+    <div class="hdr-title">🏀 大芝バスケ 配車アプリ</div>
+    <div class="hdr-sub" id="hdr-sub">試合の配車をかんたん管理</div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+    <span class="admin-pill" id="admin-pill">🔑 管理者</span>
+    <button class="btn bsec" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:12px;padding:7px 12px" onclick="showAdminModal()">管理者</button>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tbw">
+  <div class="tb">
+    <button class="tbb on" id="tab-input" onclick="showPage('input')"><span class="ti">✏️</span><span>入力</span></button>
+    <button class="tbb" id="tab-result" onclick="showPage('result')"><span class="ti">🚗</span><span>配車結果</span></button>
+    <button class="tbb" id="tab-history" onclick="showPage('history')"><span class="ti">📋</span><span>履歴</span></button>
+  </div>
+</div>
+
+<!-- ========== PAGE: 入力 ========== -->
+<div class="pg on" id="page-input">
+
+  <!-- 試合情報 -->
+  <div class="card">
+    <div class="ch"><div class="ci" style="background:var(--or-bg)">🏆</div>試合情報</div>
+    <div class="cb">
+      <div class="field">
+        <div class="fl">試合名</div>
+        <input type="text" id="game-title" placeholder="例：春季大会 vs ○○チーム">
+      </div>
+      <div class="field">
+        <div class="fl">🅿️ 最大駐車台数 <span id="park-lock" style="font-size:12px;color:var(--g4)">🔒 管理者のみ</span></div>
+        <div class="row" style="gap:10px">
+          <input type="number" id="max-parking" placeholder="無制限" min="1" max="99" style="width:90px;flex:none;text-align:center" disabled>
+          <span style="font-size:14px;color:var(--g5)">台まで（空欄＝無制限）</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- メンバー追加フォーム -->
+  <div class="card">
+    <div class="ch"><div class="ci" style="background:var(--bl-bg)">👤</div>メンバーを追加</div>
+    <div class="cb">
+
+      <div class="field">
+        <div class="fl">名前（下の名前）</div>
+        <input type="text" id="inp-name" placeholder="例：たろう" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <div class="fl">車を出せますか？</div>
+        <div class="trow">
+          <button class="tbtn" id="btn-yes" onclick="setDrive(true)">
+            <span class="ti">🚗</span><span class="tl">出せる</span><span class="ts">ドライバー</span>
+          </button>
+          <button class="tbtn sn" id="btn-no" onclick="setDrive(false)">
+            <span class="ti">🚶</span><span class="tl">出せない</span><span class="ts">同乗のみ</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field hidden" id="cap-field">
+        <div class="fl">定員（運転手を含む人数）</div>
+        <div class="spr">
+          <button class="spb" onclick="stepVal('inp-cap',-1)">−</button>
+          <span class="spv" id="cap-display">5</span>
+          <button class="spb" onclick="stepVal('inp-cap',1)">＋</button>
+          <span class="spu">人乗り</span>
+          <input type="hidden" id="inp-cap" value="5" data-min="2" data-max="15">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="fl">選手人数</div>
+        <div class="spr">
+          <button class="spb" onclick="stepVal('inp-players',-1)">−</button>
+          <span class="spv" id="players-display">1</span>
+          <button class="spb" onclick="stepVal('inp-players',1)">＋</button>
+          <span class="spu">人</span>
+          <input type="hidden" id="inp-players" value="1" data-min="0" data-max="30">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="fl">引率者（同乗） <span class="hbadge">複数選択OK</span></div>
+        <div class="egrid" id="escort-grid"></div>
+      </div>
+
+      <!-- ===== 備考（メンバー単位） ===== -->
+      <div class="field">
+        <div class="fl">📝 備考（このメンバーについて）</div>
+        <textarea id="inp-note" placeholder="例：引率未定（任意）" rows="2"></textarea>
+      </div>
+
+      <button class="btn bpri" onclick="addMember()" style="margin-top:4px">＋ メンバーを追加</button>
+    </div>
+  </div>
+
+  <!-- 登録済みメンバー -->
+  <div class="card hidden" id="member-list-card">
+    <div class="ch"><div class="ci" style="background:var(--gr-bg)">📋</div>登録メンバー <span id="member-count" style="font-size:13px;font-weight:400;color:var(--g4);margin-left:4px"></span></div>
+    <div class="cb">
+      <div id="member-list"></div>
+      <div class="sbar" id="summary-bar"></div>
+    </div>
+  </div>
+
+  <!-- リセット -->
+  <div class="card">
+    <div class="cb">
+      <button class="btn bres" onclick="resetAll()">🗑️ 全データをリセット</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 配車するボタン (sticky) -->
+<div class="stbar hidden" id="assign-bar">
+  <button class="btn bpri" onclick="assignCars()" style="font-size:17px;padding:17px">🚗 配車する</button>
+</div>
+
+<!-- ========== PAGE: 配車結果 ========== -->
+<div class="pg" id="page-result">
+
+  <div id="result-title" style="font-size:17px;font-weight:700;text-align:center;padding:4px 0 8px;color:var(--g8)"></div>
+  <div class="alert ainf hidden" id="res-empty">まだ配車されていません。「入力」タブでメンバーを登録して「配車する」を押してください。</div>
+  <div class="alert aerr hidden" id="res-error"></div>
+  <div class="alert ainf hidden" id="res-warn"></div>
+
+  <div id="groups-cont"></div>
+
+  <div class="hidden" id="outside-sec">
+    <div class="slbl">🚨 施設外駐車</div>
+    <div id="outside-cont"></div>
+  </div>
+
+  <!-- 手動追加 (管理者のみ) -->
+  <div class="card hidden" id="manual-card">
+    <div class="ch"><div class="ci" style="background:var(--bl-bg)">➕</div>メンバーを手動追加</div>
+    <div class="cb">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="add-name" placeholder="名前" style="width:90px;flex:none;padding:10px 12px">
+        <select id="add-type" style="width:90px;flex:none;padding:10px 12px" onchange="toggleAddRel()">
+          <option value="player">選手</option>
+          <option value="escort">引率者</option>
+        </select>
+        <select id="add-rel" class="hidden" style="width:80px;flex:none;padding:10px 12px">
+          <option>父</option><option>母</option><option>兄</option><option>姉</option><option>弟</option><option>妹</option><option>その他</option>
+        </select>
+        <select id="add-group" style="flex:1;min-width:100px;padding:10px 12px"></select>
+        <button class="btn bpri bsm" onclick="manualAdd()" style="width:auto;padding:10px 16px">追加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINE出力 -->
+  <div class="card hidden" id="line-card">
+    <div class="cb">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:14px;font-weight:700">📤 LINE用テキスト</span>
+        <button class="btn bsec bsm" id="copy-btn" onclick="copyLine()">コピー</button>
+      </div>
+      <div class="lbox" id="line-text"></div>
+    </div>
+  </div>
+
+  <!-- 保存 -->
+  <div class="card hidden" id="save-card">
+    <div class="cb">
+      <button class="btn bsuc" onclick="saveMatch()">💾 この配車を保存する</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== PAGE: 履歴 ========== -->
+<div class="pg" id="page-history">
+  <div class="card">
+    <div class="ch"><div class="ci" style="background:var(--or-bg)">📋</div>保存済みの試合</div>
+    <div class="cb" style="padding-top:8px">
+      <div id="history-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADMIN MODAL ========== -->
+<div class="ovl hidden" id="admin-ovl" onclick="ovlClick(event,'admin-ovl')">
+  <div class="mdl">
+    <div class="mdrag"></div>
+    <button class="mclose" onclick="hide('admin-ovl')">×</button>
+    <div class="mhead" id="admin-title">🔑 管理者ログイン</div>
+    <div class="mbody">
+      <div id="login-sec">
+        <div class="field">
+          <div class="fl">パスワード</div>
+          <input type="password" id="admin-pw" placeholder="パスワードを入力" autocomplete="off">
+        </div>
+        <div class="alert aerr hidden" id="pw-err">パスワードが違います</div>
+        <button class="btn bpri" style="background:var(--g8);margin-bottom:8px" onclick="doLogin()">ログイン</button>
+        <div style="text-align:center;font-size:12px;color:var(--g4)">初期パスワード: <strong>basket</strong></div>
+      </div>
+      <div class="hidden" id="manage-sec">
+        <div class="alert asuc" style="margin-bottom:14px">✅ 管理者モード有効中</div>
+        <div class="field">
+          <div class="fl">🅿️ 最大駐車台数を設定</div>
+          <div class="row" style="gap:10px">
+            <input type="number" id="admin-park" min="1" max="99" placeholder="無制限" style="width:90px;flex:none;text-align:center;padding:10px 12px">
+            <span style="font-size:14px;color:var(--g5)">台まで</span>
+          </div>
+          <button class="btn bsec" style="margin-top:8px;width:auto;padding:10px 18px" onclick="applyParking()">設定する</button>
+        </div>
+        <div class="divider"></div>
+        <div class="field">
+          <div class="fl">🔑 パスワード変更</div>
+          <input type="password" id="new-pw" placeholder="新しいパスワード（3文字以上）" autocomplete="off">
+          <button class="btn bsec" style="margin-top:8px;width:auto;padding:10px 18px" onclick="changePw()">変更する</button>
+        </div>
+        <div class="divider"></div>
+        <button class="btn bdng" style="width:100%;padding:13px;font-size:15px;border-radius:var(--rs)" onclick="doLogout()">ログアウト</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== HISTORY DETAIL MODAL ========== -->
+<div class="ovl hidden" id="hist-ovl" onclick="ovlClick(event,'hist-ovl')">
+  <div class="mdl">
+    <div class="mdrag"></div>
+    <button class="mclose" onclick="hide('hist-ovl')">×</button>
+    <div class="mhead" id="hist-title"></div>
+    <div class="mbody">
+      <div class="lbox" id="hist-text" style="max-height:50vh;margin-bottom:14px"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn bsec" style="flex:1" onclick="hide('hist-ovl')">閉じる</button>
+        <button class="btn bpri" style="flex:1" id="hist-copy-btn" onclick="copyHistText()">コピー</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CONSTANTS =====
+var ADMIN_PW_KEY = 'oshiba_admin_pw';
+var HISTORY_KEY  = 'oshiba_carpool_v2';
+var RELS         = ['父','母','兄','姉','弟','妹','その他'];
+
+// ===== STATE =====
+var members       = [];
+var groups        = [];
+var outsideGroups = [];
+var canDrive      = false;
+var selEscorts    = [];
+var isAdmin       = false;
+var hasResult     = false;
+
+// ===== DOM HELPERS =====
+function g(id) { return document.getElementById(id); }
+function show(id) { g(id).classList.remove('hidden'); }
+function hide(id) { g(id).classList.add('hidden'); }
+function isHide(id) { return g(id).classList.contains('hidden'); }
+function ovlClick(e, id) { if (e.target === g(id)) hide(id); }
+function getAdminPw() { try { return localStorage.getItem(ADMIN_PW_KEY) || 'basket'; } catch(e) { return 'basket'; } }
+function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch(e) { return []; } }
+function setHistory(h) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch(e) {} }
+function safeText(s) { return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ===== PAGE =====
+function showPage(name) {
+  var pages = ['input','result','history'];
+  for (var i = 0; i < pages.length; i++) {
+    g('page-' + pages[i]).classList.remove('on');
+    g('tab-' + pages[i]).classList.remove('on');
+  }
+  g('page-' + name).classList.add('on');
+  g('tab-' + name).classList.add('on');
+  if (name === 'result' && !hasResult) {
+    show('res-empty'); hide('res-error'); hide('res-warn');
+    g('groups-cont').innerHTML = ''; g('outside-cont').innerHTML = '';
+    hide('outside-sec'); hide('manual-card'); hide('line-card'); hide('save-card');
+    g('result-title').textContent = '';
+  }
+  if (name === 'history') renderHistory();
+}
+
+// ===== DRIVE TOGGLE =====
+function setDrive(v) {
+  canDrive = v;
+  g('btn-yes').className = 'tbtn' + (v ? ' sy' : '');
+  g('btn-no').className  = 'tbtn' + (v ? '' : ' sn');
+  if (v) show('cap-field'); else hide('cap-field');
+}
+
+// ===== STEPPER =====
+function stepVal(id, d) {
+  var el  = g(id);
+  var cur = parseInt(el.value) || 0;
+  var min = parseInt(el.getAttribute('data-min') || '0');
+  var max = parseInt(el.getAttribute('data-max') || '99');
+  var nxt = Math.max(min, Math.min(max, cur + d));
+  el.value = nxt;
+  var disp = g(id.replace('inp-','') + '-display');
+  if (disp) disp.textContent = nxt;
+}
+
+// ===== ESCORT GRID =====
+function renderEscorts() {
+  var html = '';
+  for (var i = 0; i < RELS.length; i++) {
+    var r = RELS[i];
+    var on = selEscorts.indexOf(r) >= 0;
+    html += '<button class="ebtn' + (on ? ' on' : '') + '" onclick="toggleEscort(\'' + r + '\')">' + r + '</button>';
+  }
+  g('escort-grid').innerHTML = html;
+}
+function toggleEscort(r) {
+  var idx = selEscorts.indexOf(r);
+  if (idx >= 0) selEscorts.splice(idx, 1); else selEscorts.push(r);
+  renderEscorts();
+}
+
+// ===== ADD MEMBER =====
+function addMember() {
+  var name    = g('inp-name').value.trim();
+  var players = parseInt(g('inp-players').value) || 0;
+  var cap     = parseInt(g('inp-cap').value) || 5;
+  var escorts = selEscorts.slice();
+  var note    = g('inp-note').value.trim();
+
+  if (!name) { alert('名前を入力してください'); g('inp-name').focus(); return; }
+  if (canDrive && cap < 2) { alert('定員は2人以上を入力してください'); return; }
+  if (!canDrive && players === 0 && escorts.length === 0) {
+    alert('選手人数か引率者を入力してください'); return;
+  }
+
+  members.push({ name: name, canDrive: canDrive, cap: cap, players: players, escorts: escorts, note: note });
+
+  // フォームリセット
+  g('inp-name').value = '';
+  g('inp-players').value = '1'; g('players-display').textContent = '1';
+  g('inp-cap').value = '5';    g('cap-display').textContent = '5';
+  g('inp-note').value = '';
+  selEscorts = [];
+  setDrive(false);
+  renderEscorts();
+  renderMemberList();
+  setTimeout(function() { g('inp-name').focus(); }, 50);
+}
+
+function removeMember(i) {
+  if (!isAdmin) return;
+  if (!confirm('「' + members[i].name + '」を削除しますか？')) return;
+  members.splice(i, 1);
+  renderMemberList();
+}
+
+function renderMemberList() {
+  var card = g('member-list-card');
+  var bar  = g('assign-bar');
+  if (!members.length) { card.classList.add('hidden'); bar.classList.add('hidden'); return; }
+  card.classList.remove('hidden'); bar.classList.remove('hidden');
+  g('member-count').textContent = members.length + '人';
+
+  var html = '';
+  for (var i = 0; i < members.length; i++) {
+    var m = members[i];
+    html += '<div class="mitem">';
+    html += '<div class="mrow">';
+    html += '<span class="mname">' + safeText(m.name) + '</span>';
+    html += '<div class="mbadges">';
+    if (m.canDrive) html += '<span class="badge bdr">🚗' + m.cap + '人乗り</span>';
+    if (m.players > 0) html += '<span class="badge bpl">選手×' + m.players + '</span>';
+    for (var j = 0; j < m.escorts.length; j++) html += '<span class="badge bes">' + safeText(m.escorts[j]) + '</span>';
+    html += '</div>';
+    if (isAdmin) html += '<button class="btn bdng bsm" onclick="removeMember(' + i + ')" style="flex-shrink:0">削除</button>';
+    html += '</div>';
+    if (m.note) html += '<div class="mnote">📝 ' + safeText(m.note) + '</div>';
+    html += '</div>';
+  }
+  g('member-list').innerHTML = html;
+
+  var drivers = 0, seats = 0, tp = 0, te = 0;
+  for (var k = 0; k < members.length; k++) {
+    if (members[k].canDrive) { drivers++; seats += members[k].cap - 1; }
+    tp += members[k].players;
+    te += members[k].escorts.length;
+  }
+  var total = tp + te;
+  var short = total - seats;
+  var sb = 'ドライバー <strong>' + drivers + '</strong>人 ｜ 選手 <strong>' + tp + '</strong>人 ｜ 引率者 <strong>' + te + '</strong>人<br>空き席 <strong>' + seats + '</strong>席 ／ 乗車予定 <strong>' + total + '</strong>人';
+  if (short > 0) sb += '<br><span style="color:var(--rd);font-weight:700">⚠ あと ' + short + ' 人分の席が足りません</span>';
+  g('summary-bar').innerHTML = sb;
+}
+
+// ===== ASSIGN =====
+function assignCars() {
+  var drivers = [];
+  for (var i = 0; i < members.length; i++) { if (members[i].canDrive) drivers.push(members[i]); }
+  if (!drivers.length) { alert('ドライバーがいません。車を出せる人を追加してください。'); return; }
+
+  var allGroups = [];
+  for (var i = 0; i < drivers.length; i++) {
+    allGroups.push({ driverName: drivers[i].name, driverNote: drivers[i].note || '', capacity: drivers[i].cap, seats: drivers[i].cap - 1, members: [] });
+  }
+
+  var maxP = parseInt(g('max-parking').value);
+  var hasLimit = !isNaN(maxP) && maxP >= 1;
+  var inside, outside;
+  if (hasLimit && allGroups.length > maxP) {
+    inside  = allGroups.slice(0, maxP);
+    outside = allGroups.slice(maxP);
+  } else {
+    inside  = allGroups;
+    outside = [];
+  }
+
+  // 乗車者リスト（メモ付き）
+  var players = [], escorts = [];
+  for (var i = 0; i < members.length; i++) {
+    var m = members[i];
+    for (var j = 0; j < m.players; j++) players.push({ name: m.name, type: 'player', relation: '', note: m.note || '' });
+    for (var j = 0; j < m.escorts.length; j++) escorts.push({ name: m.name, type: 'escort', relation: m.escorts[j], note: m.note || '' });
+  }
+
+  function fill(list, targets) {
+    var rem = list.slice(), iter = 0;
+    while (rem.length && iter < 10000) {
+      iter++;
+      var avail = [];
+      for (var i = 0; i < targets.length; i++) { if (targets[i].members.length < targets[i].seats) avail.push(targets[i]); }
+      if (!avail.length) break;
+      avail.sort(function(a, b) { return (a.members.length / a.seats) - (b.members.length / b.seats); });
+      avail[0].members.push(rem.shift());
+    }
+    return rem;
+  }
+
+  var lp = fill(players, inside);
+  if (lp.length && outside.length) lp = fill(lp, outside);
+  if (lp.length) {
+    showPage('result');
+    g('result-title').textContent = g('game-title').value.trim();
+    show('res-error'); hide('res-empty');
+    g('res-error').textContent = '⚠ 選手 ' + lp.length + ' 人が乗れません。あと ' + lp.length + ' 人分の席が足りません。ドライバーを追加するか定員を増やしてください。';
+    g('groups-cont').innerHTML = ''; g('outside-cont').innerHTML = ''; hide('outside-sec'); hide('line-card'); hide('save-card');
+    return;
+  }
+
+  var le = fill(escorts, inside);
+  if (le.length && outside.length) le = fill(le, outside);
+
+  groups        = inside;
+  outsideGroups = outside;
+  hasResult     = true;
+
+  showPage('result');
+  hide('res-empty'); hide('res-error');
+  g('result-title').textContent = g('game-title').value.trim();
+  g('hdr-sub').textContent = g('game-title').value.trim() || '試合の配車をかんたん管理';
+
+  if (le.length) { show('res-warn'); g('res-warn').textContent = '引率者 ' + le.length + ' 人が乗れませんでした。手動で追加してください。'; }
+  else hide('res-warn');
+
+  renderGroups();
+  renderGroupSel();
+  genLine();
+  show('line-card'); show('save-card');
+  if (isAdmin) show('manual-card');
+}
+
+// ===== RENDER GROUPS =====
+function groupHTML(g_obj, gi, kind) {
+  var isFull = g_obj.members.length >= g_obj.seats;
+  var isOut  = kind === 'outside';
+  var html   = '<div class="gcard' + (isOut ? ' out' : '') + '">';
+  html += '<div class="ghead">';
+  html += '<span style="font-size:20px">' + (isOut ? '🚨' : '🚗') + '</span>';
+  html += '<div class="gname">' + safeText(g_obj.driverName) + (isOut ? '<span class="badge bot" style="margin-left:6px">施設外</span>' : '<span class="badge bdr" style="margin-left:6px">ドライバー</span>') + '</div>';
+  html += '<span class="spill' + (isFull ? ' full' : '') + '">' + g_obj.members.length + '/' + g_obj.seats + '席</span>';
+  html += '</div>';
+  // ドライバー備考
+  if (g_obj.driverNote) {
+    html += '<div style="padding:0 14px 8px"><div class="grnote">📝 ' + safeText(g_obj.driverNote) + '</div></div>';
+  }
+  if (!g_obj.members.length) {
+    html += '<div class="grow"><span style="font-size:13px;color:var(--g4)">（なし）</span></div>';
+  }
+  for (var mi = 0; mi < g_obj.members.length; mi++) {
+    var m = g_obj.members[mi];
+    html += '<div class="grow">';
+    html += '<div class="grmain">';
+    html += '<div class="grname">' + safeText(m.name);
+    if (m.relation) html += ' <span style="font-size:11px;color:var(--g4)">（' + safeText(m.relation) + '）</span>';
+    html += ' <span class="badge ' + (m.type === 'player' ? 'bpl' : 'bes') + '">' + (m.type === 'player' ? '選手' : '引率者') + '</span>';
+    html += '</div>';
+    if (m.note) html += '<div class="grnote">📝 ' + safeText(m.note) + '</div>';
+    html += '</div>';
+    if (isAdmin) {
+      var opts = '';
+      for (var oi = 0; oi < groups.length; oi++) {
+        if (kind === 'inside' && oi === gi) continue;
+        opts += '<option value="inside:' + oi + '">' + groups[oi].driverName + '車</option>';
+      }
+      for (var oi = 0; oi < outsideGroups.length; oi++) {
+        if (kind === 'outside' && oi === gi) continue;
+        opts += '<option value="outside:' + oi + '">' + outsideGroups[oi].driverName + '車(外)</option>';
+      }
+      html += '<div class="grbtns">';
+      html += '<select class="btn bsec" style="font-size:11px;padding:5px 6px;min-height:0;height:32px" onchange="moveMember(\'' + kind + '\',' + gi + ',' + mi + ',this.value);this.value=\'\'"><option value="">移動...</option>' + opts + '</select>';
+      html += '<button class="btn bdng" style="padding:6px 10px;font-size:13px;min-height:0;height:32px;flex-shrink:0" onclick="removeFromGroup(\'' + kind + '\',' + gi + ',' + mi + ')">✕</button>';
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderGroups() {
+  var html = '';
+  for (var i = 0; i < groups.length; i++) html += groupHTML(groups[i], i, 'inside');
+  g('groups-cont').innerHTML = html;
+  if (outsideGroups.length) {
+    show('outside-sec');
+    var ohtml = '';
+    for (var i = 0; i < outsideGroups.length; i++) ohtml += groupHTML(outsideGroups[i], i, 'outside');
+    g('outside-cont').innerHTML = ohtml;
+  } else { hide('outside-sec'); }
+}
+
+function moveMember(kind, gi, mi, val) {
+  if (!val) return;
+  var parts  = val.split(':');
+  var toKind = parts[0], toGi = parseInt(parts[1]);
+  var from   = kind === 'inside' ? groups : outsideGroups;
+  var to     = toKind === 'inside' ? groups : outsideGroups;
+  if (to[toGi].members.length >= to[toGi].seats) { alert(to[toGi].driverName + 'の車は満席です'); return; }
+  to[toGi].members.push(from[gi].members.splice(mi, 1)[0]);
+  renderGroups(); renderGroupSel(); genLine();
+}
+
+function removeFromGroup(kind, gi, mi) {
+  var arr = kind === 'inside' ? groups : outsideGroups;
+  arr[gi].members.splice(mi, 1);
+  renderGroups(); renderGroupSel(); genLine();
+}
+
+function renderGroupSel() {
+  var opts = '';
+  for (var i = 0; i < groups.length; i++) opts += '<option value="inside:' + i + '">' + groups[i].driverName + '車</option>';
+  for (var i = 0; i < outsideGroups.length; i++) opts += '<option value="outside:' + i + '">' + outsideGroups[i].driverName + '車（施設外）</option>';
+  g('add-group').innerHTML = opts;
+}
+
+function toggleAddRel() {
+  if (g('add-type').value === 'escort') show('add-rel'); else hide('add-rel');
+}
+
+function manualAdd() {
+  var name = g('add-name').value.trim();
+  var type = g('add-type').value;
+  var rel  = g('add-rel').value;
+  var val  = g('add-group').value;
+  if (!name) { alert('名前を入力してください'); return; }
+  var parts = val.split(':'), kind = parts[0], gi = parseInt(parts[1]);
+  var arr   = kind === 'inside' ? groups : outsideGroups;
+  if (arr[gi].members.length >= arr[gi].seats) { alert('その車は満席です'); return; }
+  arr[gi].members.push({ name: name, type: type, relation: type === 'escort' ? rel : '', note: '' });
+  g('add-name').value = '';
+  renderGroups(); renderGroupSel(); genLine();
+}
+
+// ===== LINE TEXT =====
+function genLine() {
+  var title = g('game-title').value.trim();
+  var lines = [];
+  if (title) lines.push('【' + title + '】');
+  lines.push('配車案内\n');
+  for (var i = 0; i < groups.length; i++) {
+    var gp = groups[i];
+    var dline = '■ ' + gp.driverName + '（' + (gp.members.length + 1) + '人）';
+    if (gp.driverNote) dline += '　📝' + gp.driverNote;
+    lines.push(dline);
+    for (var j = 0; j < gp.members.length; j++) {
+      var m = gp.members[j];
+      var mline = '  → ' + m.name + '　' + (m.type === 'player' ? '選手' : '引率者（' + m.relation + '）');
+      if (m.note) mline += '　📝' + m.note;
+      lines.push(mline);
+    }
+    lines.push('');
+  }
+  if (outsideGroups.length) {
+    lines.push('【施設外駐車】');
+    for (var i = 0; i < outsideGroups.length; i++) {
+      var gp = outsideGroups[i];
+      var dline = '■ ' + gp.driverName + '（' + (gp.members.length + 1) + '人）【施設外】';
+      if (gp.driverNote) dline += '　📝' + gp.driverNote;
+      lines.push(dline);
+      for (var j = 0; j < gp.members.length; j++) {
+        var m = gp.members[j];
+        var mline = '  → ' + m.name + '　' + (m.type === 'player' ? '選手' : '引率者（' + m.relation + '）');
+        if (m.note) mline += '　📝' + m.note;
+        lines.push(mline);
+      }
+      lines.push('');
+    }
+  }
+  g('line-text').textContent = lines.join('\n');
+}
+
+// ===== COPY =====
+function doCopy(text, btn) {
+  var orig = btn.textContent;
+  function onOk() {
+    btn.textContent = '✅ コピー済み';
+    btn.style.cssText += ';background:var(--gr);color:#fff;border:none';
+    setTimeout(function() { btn.textContent = orig; btn.style.cssText = btn.style.cssText.replace(/background[^;]+;color[^;]+;border[^;]+;/g,''); }, 2200);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onOk).catch(function() { fallbackCopy(text, onOk); });
+  } else { fallbackCopy(text, onOk); }
+}
+function fallbackCopy(text, cb) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); if (cb) cb(); } catch(e) { alert('コピーに失敗しました。テキストを長押しして手動でコピーしてください。'); }
+  document.body.removeChild(ta);
+}
+function copyLine() { doCopy(g('line-text').textContent, g('copy-btn')); }
+function copyHistText() { doCopy(g('hist-text').textContent, g('hist-copy-btn')); }
+
+// ===== SAVE / HISTORY =====
+function saveMatch() {
+  var title = g('game-title').value.trim() || '無題';
+  var text  = g('line-text').textContent;
+  var h     = getHistory();
+  var idx   = -1;
+  for (var i = 0; i < h.length; i++) { if (h[i].title === title) { idx = i; break; } }
+  var entry = { id: Date.now(), title: title, text: text, date: new Date().toLocaleDateString('ja-JP'), drivers: groups.length + outsideGroups.length, members: members.length };
+  if (idx >= 0) { if (!confirm('「' + title + '」は既に保存されています。上書きしますか？')) return; h[idx] = entry; }
+  else { h.unshift(entry); }
+  if (h.length > 60) h = h.slice(0, 60);
+  setHistory(h);
+  var btn = g('save-card').querySelector('.btn');
+  var orig = btn.textContent;
+  btn.textContent = '✅ 保存しました'; btn.style.background = 'var(--bl)';
+  setTimeout(function() { btn.textContent = orig; btn.style.background = ''; }, 2000);
+}
+
+function renderHistory() {
+  var h  = getHistory();
+  var el = g('history-list');
+  if (!h.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div>保存済みの試合はありません</div></div>'; return; }
+  var html = '';
+  for (var i = 0; i < h.length; i++) {
+    html += '<div class="hitem" onclick="showHist(' + i + ')">';
+    html += '<div class="hinfo"><div class="hname">' + safeText(h[i].title) + '</div>';
+    html += '<div class="hmeta">' + h[i].date + '　' + h[i].drivers + '台・' + h[i].members + '人</div></div>';
+    html += '<button class="btn bdng bsm" onclick="event.stopPropagation();delHist(' + i + ')" style="flex-shrink:0">削除</button>';
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function showHist(i) {
+  var h = getHistory();
+  if (!h[i]) return;
+  g('hist-title').textContent = h[i].title;
+  g('hist-text').textContent  = h[i].text;
+  show('hist-ovl');
+}
+
+function delHist(i) {
+  if (!confirm('この記録を削除しますか？')) return;
+  var h = getHistory(); h.splice(i, 1); setHistory(h); renderHistory();
+}
+
+// ===== RESET =====
+function resetAll() {
+  if (!confirm('全データをリセットします。よろしいですか？')) return;
+  members = []; groups = []; outsideGroups = []; selEscorts = []; hasResult = false;
+  g('inp-name').value = ''; g('inp-players').value = '1'; g('players-display').textContent = '1';
+  g('inp-cap').value = '5'; g('cap-display').textContent = '5'; g('inp-note').value = '';
+  g('game-title').value = ''; g('hdr-sub').textContent = '試合の配車をかんたん管理';
+  setDrive(false); renderEscorts(); renderMemberList(); showPage('input');
+}
+
+// ===== ADMIN =====
+function showAdminModal() {
+  if (isAdmin) {
+    hide('login-sec'); show('manage-sec');
+    g('admin-title').textContent = '⚙️ 管理者設定';
+    var cur = g('max-parking').value; if (cur) g('admin-park').value = cur;
+  } else {
+    show('login-sec'); hide('manage-sec');
+    g('admin-title').textContent = '🔑 管理者ログイン';
+    g('admin-pw').value = ''; hide('pw-err');
+  }
+  show('admin-ovl');
+  if (!isAdmin) setTimeout(function() { g('admin-pw').focus(); }, 350);
+}
+
+function doLogin() {
+  if (g('admin-pw').value === getAdminPw()) {
+    isAdmin = true;
+    g('admin-pill').style.display = 'inline-block';
+    hide('admin-ovl');
+    g('max-parking').disabled = false; hide('park-lock');
+    renderMemberList();
+    if (hasResult) { renderGroups(); show('manual-card'); }
+  } else { show('pw-err'); g('admin-pw').value = ''; g('admin-pw').focus(); }
+}
+
+function doLogout() {
+  isAdmin = false;
+  g('admin-pill').style.display = 'none';
+  hide('admin-ovl');
+  g('max-parking').disabled = true; show('park-lock');
+  renderMemberList();
+  if (hasResult) { renderGroups(); hide('manual-card'); }
+}
+
+function applyParking() {
+  var v = g('admin-park').value; g('max-parking').value = v;
+  hide('admin-ovl'); alert('駐車台数の上限を設定しました。');
+}
+
+function changePw() {
+  var np = g('new-pw').value.trim();
+  if (np.length < 3) { alert('3文字以上のパスワードを入力してください'); return; }
+  try { localStorage.setItem(ADMIN_PW_KEY, np); } catch(e) {}
+  alert('パスワードを変更しました。'); g('new-pw').value = '';
+}
+
+// ===== ENTER KEY =====
+g('admin-pw').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+
+// ===== INIT =====
+renderEscorts();
+setDrive(false);
+</script>
+</body>
+</html>
